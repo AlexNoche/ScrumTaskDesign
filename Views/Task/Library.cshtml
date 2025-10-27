@@ -1,0 +1,35 @@
+﻿@model List<STD.Domain.Entity.TaskEntity>
+
+@{
+    ViewData["Title"] = "Архив";
+}
+
+<div class="text-center">
+    <h3 class="mb-3">Архив</h3>
+</div>
+@if (Model != null && Model.Count() > 0)
+{
+    <div class="row">
+        @foreach (var task in Model)
+        {
+            if (task.TaskStatus.ToString() == "complete")
+            {
+                <div class="row row-cols-1 col-md-3 text-center">
+                    <div class="col" style="padding: 10px;">
+						<div class="card shadow-sm">
+							<img class="card-img mb-2 mt-2" role="img" preserveAspectRatio="xMidYMid slice" focusable="false" src="/images/file.png"></img>
+                            <div class="card-body">
+                                <h5 class="card-text">@task.Name</h5>
+                            </div>
+
+                            <div class="card-body">
+                                <a asp-action="GetLibraryTask" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">Открыть</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+}
+

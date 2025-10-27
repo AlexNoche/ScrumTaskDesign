@@ -1,0 +1,19 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@using STD.Areas.Identity.Data
+
+@inject SignInManager<STDUser> SignInManager
+@inject UserManager<STDUser> UserManager
+
+@{
+    ViewData["Title"] = "ScrumTaskDesign";
+}
+
+<div class="text-center">
+    <img src="/Images/STD logo.png" class="m-auto w-75" style=""/>
+    <h1 class="display-4">Добро пожаловать в ScrumTaskDesign!</h1>
+    @if (!SignInManager.IsSignedIn(User))
+    {
+        <p>Пожалуйста, войдите в систему, чтобы начать работу.</p>
+    }
+    
+</div>

@@ -1,0 +1,94 @@
+﻿@model List<STD.Domain.Entity.TaskEntity>
+
+@{
+    ViewData["Title"] = "Таблица задач";
+}
+
+<div class="text-center">
+    <h3 class="mb-3">Таблица задач</h3>
+</div>
+
+@if (Model != null && Model.Count() > 0)
+{
+    <div class="container-fluid">
+        <div class="row text-center border-bottom border-dark">
+            <div class="col-sm">
+                <h4>TO DO</h4>
+            </div>
+            <div class="col-sm bg-light">
+                <h4>IN PROGRESS</h4>
+            </div>
+            <div class="col-sm">
+                <h4>DONE</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm">
+                @foreach (var task in Model)
+                {
+                    if (task.TaskStatus.ToString() == "toDo")
+                    {
+                        <div class="row row-cols-1 col-md-auto text-center">
+                            <div class="col" style="padding: 10px;">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-text"><b>@task.Name</b></h5>
+                                        <p class="card-text">@task.Description</p>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="col-sm bg-light h-auto">
+                @foreach (var task in Model)
+                {
+                    @if (task.TaskStatus.ToString() == "inProgress")
+                    {
+                        <div class="row row-cols-1 col-md-auto text-center">
+                            <div class="col" style="padding: 10px;">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-text"><b>@task.Name</b></h5>
+                                        <p class="card-text">@task.Description</p>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="col-sm">
+                @foreach (var task in Model)
+                {
+                    if (task.TaskStatus.ToString() == "done")
+                    {
+                        <div class="row row-cols-1 col-md-auto text-center">
+                            <div class="col" style="padding: 10px;">
+                                <div class="card shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-text"><b>@task.Name</b></h5>
+                                        <p class="card-text">@task.Description</p>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}

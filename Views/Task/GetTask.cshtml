@@ -1,0 +1,363 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using STD.Areas.Identity.Data
+
+@model STD.Domain.ViewModels.GetTaskViewModel
+
+@{
+    ViewBag.Title = "Задача";
+    Layout = "_Layout";
+}
+
+<div style="padding: 10px;"></div>
+<div class="card mb-3">
+    <div class="row g-0">
+        <div class="row col-sm-12 border-bottom">
+            <div class="row col-sm-12 mb-2 mt-2 border-bottom border-dark">
+                <h5 class="card-title col-sm-10">#@Model.Id  - @Model.Name</h5>
+                <p class="card-text col-sm"><small class="text-muted"><b>Статус </b>- @ViewBag.TaskStatus</small></p>
+            </div>
+            <div class="col-sm-8">
+                <div class="card-body">
+                    <p class="card-text"><b>Исполнитель:</b> @ViewBag.AssignedTo</p>
+                    <p class="card-description"><b>Описание: </b></p>
+                    <p class="card-description mb-5">@Model?.Description</p>
+                    
+                </div>
+            </div>
+            <div class="col-sm mb-5">
+                <div class="card-body">
+                    <p class="card-text"><small><b>Создал:</b> @ViewBag.Creator</small></p>
+                    <p class="card-text"><small class="text-muted"> @Model?.CreatedDate</small></p>
+                </div>
+            </div>
+        </div>
+        @if (Model.TaskStatus == "inProgress" || Model.TaskStatus == "done")
+        {
+            <div class="col-sm-12 border-bottom border-dark">
+                <div class="col-sm-8 m-3 mt-2 mb-2">
+                    <form id="uploadFileForm">
+                        <div class="mb-3">
+                            <label class="form-label"><b>Загрузить файл:</b></label>
+                            <input type="file" name="file" class="form-control" id="fileUpload" />
+                        </div>
+                        <button id="btnUpload" class="btn btn-primary">Загрузить</button>
+                    </form>
+                    <div class="col-sm-12 m-2 mb-3">
+                        <h5 class="text-center">Таблица данных:</h5>
+                        <table class="table table-light table-hover table-striped" id="fileTable">
+                            <thead>
+                                <tr>
+                                    <th>Название</th>
+                                    <th>Загрузил</th>
+                                    <th>Дата загрузки</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-sm">
+            @if (User.IsInRole("Manager"))
+            {
+                <button id="btnDeleteTask" class="btn col-sm-3 m-3 btn-outline-danger btn-lg center-block">Удалить</button>
+            }
+        </div>
+        <div class="col-sm">
+            @if (Model.TaskStatus == "toDo")
+            {
+                <button id="btnChangeTaskStatus" class="btn col-sm-3 m-3 btn-outline-secondary btn-lg center-block float-lg-end">Принять</button>
+            }
+            @if (Model.TaskStatus == "inProgress")
+            {
+                <button id="btnChangeTaskStatus" class="btn col-sm-3 m-3 btn-outline-secondary btn-lg center-block float-lg-end" disabled>Завершить</button>
+            }
+            @if (User.IsInRole("Manager"))
+            {
+                @if (Model.TaskStatus == "done")
+                {
+                    <button id="btnChangeTaskStatus" class="btn col-sm-3 m-3 btn-outline-secondary btn-lg center-block float-lg-end">Утвердить</button>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts
+{
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        var fileCount = 0;
+
+        const swalWithBootstrapButtons = Swal.mixin({
+            customClass: {
+                confirmButton: 'btn btn-success',
+                cancelButton: 'btn btn-danger'
+            },
+            buttonsStyling: false
+        })
+
+        let dataTable = $('#fileTable').DataTable({
+            info: false,
+            serverSide: true,
+            searching: false,
+            paging: false,
+            sorting: false,
+            ajax: {
+                url: "@Url.Action("FileHandler")",
+                method: 'POST',
+                data: getid
+            },
+            columns: [
+                { data: 'name' },
+                { data: 'uploader' },
+                { data: 'uploadedAt' },
+                {
+                    data: null,
+                    sortable: false,
+                    render: function (data, type) {
+                        return '<button id="btn-delete" class="btn btn-danger btn-sm center-block">Удалить</button><button id="btn-download" class="btn btn-success btn-sm center-block" style="margin: auto 10px">Скачать</button>'
+                    }
+                }
+            ],
+            createdRow: function (nRow, data) {
+
+                var handlerDelete = function () {
+                    swalWithBootstrapButtons.fire({
+                        title: 'Вы уверены?',
+                        text: "Это действие нельзя будет отменить!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Да, удалить',
+                        cancelButtonText: 'Отмена',
+                        reverseButtons: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                type: 'POST',
+                                url: '@Url.Action("DeleteFile")',
+                                data: { Id: data.id },
+                                success: function (response) {
+                                    Swal.fire({
+                                        title: 'Удалено!',
+                                        text: response.description,
+                                        icon: 'success',
+                                        confirmButtonText: 'Ок'
+                                    })
+                                    dataTable.draw();
+                                    fileCount--;
+                                    if (fileCount == 0) {
+                                        $('#btnChangeTaskStatus').prop('disabled', true);
+                                    }
+                                },
+                                error: function (response) {
+                                    Swal.fire({
+                                        title: 'Ошибка!',
+                                        text: response.responseJSON.description,
+                                        icon: 'error',
+                                        confirmButtonText: 'Ок'
+                                    })
+                                }
+                            })
+                        } 
+                    })
+                }
+
+                var handlerOpen = function(){
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("GetFile", "Task")',
+                        data: { Id: data.id },
+                        success: function (fileData) {
+                            console.log(fileData);
+                            Swal.fire({
+                                title: fileData.name,
+                                text: fileData.uploadedAt,
+                                imageUrl: fileData.path,
+                                imageWidth: 500,
+                                imageAlt: fileData.name
+                            })
+                        },
+                        error: function () {
+                            Swal.fire({
+                                title: 'Ошибка!',
+                                icon: 'error',
+                                confirmButtonText: 'Ок'
+                            })
+                        }
+                    })
+                }
+
+                var handlerDownload = function(){
+                    var xhr = new XMLHttpRequest();
+                    var params = 'id=' + data.id;
+                    xhr.open("GET", "@Url.Content("~/DownloadFile?")"+params, true);
+                    xhr.responseType = "blob";
+                    xhr.onload = function (e) {
+                        if (this.status == 200) {
+                            var blob = this.response;
+
+                            var filename = "";
+                            var disposition = xhr.getResponseHeader('Content-Disposition');
+                            if (disposition && disposition.indexOf('attachment') !== -1) {
+                                var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                                var matches = filenameRegex.exec(disposition);
+                                if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+                            }
+
+                            var a = document.createElement('a');
+                            a.href = window.URL.createObjectURL(blob);
+                            a.download = filename;
+                            a.dispatchEvent(new MouseEvent('click'));
+                        }
+                    }
+                    xhr.send();
+                }
+
+                for (var i = 0; i < dataTable.columns().header().length - 1; i++) {
+                    $('td', nRow).eq(i).css('cursor', 'pointer');
+
+                    $('td', nRow).eq(i).on('click', handlerOpen);
+                    
+                }
+                $('td button[id="btn-delete"]', nRow).on('click', handlerDelete);
+                $('td button[id="btn-download"]', nRow).on('click', handlerDownload);
+                fileCount++;
+                if (fileCount > 0){
+                    $('#btnChangeTaskStatus').prop('disabled', false);
+                }
+            }
+                    
+        })
+
+        function getid() {
+            return {
+                Id: @Model.Id
+            }
+        }
+
+        $('#btnUpload').on('click', function (e) {
+            e.preventDefault();
+
+            var formdata = new FormData();
+            var file = $('#fileUpload')[0];
+            formdata.append('file', file.files[0]);
+            formdata.append('Id', @Model.Id);
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("UploadFile", "Task")',
+                data: formdata,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    dataTable.draw();
+                    Swal.fire({
+                        title: 'Готово!',
+                        text: response.description,
+                        icon: 'success',
+                        confirmButtonText: 'Ок'
+                    })
+                },
+                error: function (response) {
+                    Swal.fire({
+                        title: 'Ошибка!',
+                        text: response.responseJSON.description,
+                        icon: 'error',
+                        confirmButtonText: 'Ок'
+                    })
+                }
+            })
+        });
+
+        $('#btnDeleteTask').on('click', function (e) {
+            Swal.fire({
+                title: 'Удалить задачу?',
+                text: "Это действие нельзя будет отменить",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Да, удалить',
+                cancelButtonText: "Нет"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let timerInterval;
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("DeleteTask","Task")',
+                        data: {'Id': @Model.Id},
+                        success: function (response) {
+                            Swal.fire({
+                                title: 'Удалено!',
+                                text: 'Задача удалена',
+                                icon: 'success',
+                                confirmButtonText: 'Ок',
+                                timer: 1000,
+                                timerProgressBar: true,
+                                didOpen: () => {
+                                    Swal.showLoading()
+                                    const b = Swal.getHtmlContainer().querySelector('b')
+                                    timerInterval = setInterval(() => {
+                                        b.textContent = Swal.getTimerLeft()
+                                    }, 100)
+                                },
+                                willClose: () => {
+                                    clearInterval(timerInterval)
+                                    window.location = '@Url.Action("GetTasks","Task")'
+                                }
+                            })
+                        },
+                        error: function (response) {
+                            Swal.fire({
+                                title: 'Ошибка!',
+                                text: response.responseJSON.description,
+                                icon: 'error',
+                                confirmButtonText: 'Ок'
+                            })
+                        }
+                    })
+                }
+            })
+        });
+
+
+        $('#btnChangeTaskStatus').on('click', function (e) {
+            Swal.fire({
+                title: 'Изменить статус?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Да',
+                cancelButtonText: "Нет"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let timerInterval;
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("ChangeTaskStatus","Task")',
+                        data: { 'Id': @Model.Id},
+                        success: function (response) {
+                            location.reload();
+                        },
+                        error: function (response) {
+                            Swal.fire({
+                                title: 'Ошибка!',
+                                text: response.responseJSON.description,
+                                icon: 'error',
+                                confirmButtonText: 'Ок'
+                            })
+                        }
+                    })
+                }
+            })
+        });
+    </script>
+}

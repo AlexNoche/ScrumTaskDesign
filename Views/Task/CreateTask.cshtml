@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using STD.Areas.Identity.Data
+@using System.Security.Claims
+@using STD.Domain.ViewModels
+
+@{
+    ViewBag.Title = "Создать задачу";
+}
+
+<h4 class="mb-3 text-muted">Добавление задачи</h4>
+<div style="width: 60%">
+    <form id="createTaskForm">
+        <div class="mb-3">
+            <label class="form-label">Название задачи</label>
+            <input name="name" type="text" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Описание задачи</label>
+            <textarea name="description" type="text" class="form-control" rows="5"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Назначить исполняющего:</label>
+            <select name="assignedTo" class="form-select mb-3" asp-items="ViewBag.UsersList"></select>
+        </div>
+        <button id="createTask" class="btn btn-primary">Опубликовать</button>
+    </form>
+</div>
+    
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $('#createTask').on('click', function(e) {
+            e.preventDefault();
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("CreateTask", "Task")',
+                data: $('#createTaskForm').serialize(),
+                success: function (response) {
+                    Swal.fire({
+                        title: 'Готово!',
+                        text: response.description,
+                        icon: 'success',
+                        confirmButtonText: 'Ок',
+                        timer: 1000,
+                        timerProgressBar: true,
+                        didOpen: () => {
+                            Swal.showLoading()
+                            const b = Swal.getHtmlContainer().querySelector('b')
+                            timerInterval = setInterval(() => {
+                                b.textContent = Swal.getTimerLeft()
+                            }, 100)
+                        },
+                        willClose: () => {
+                            clearInterval(timerInterval)
+                            window.location = '@Url.Action("GetTasks","Task")'
+                        }
+                    })
+                },
+                error: function (response) {
+                    Swal.fire({
+                        title: 'Ошибка!',
+                        text: response.responseJSON.description,
+                        icon: 'error',
+                        confirmButtonText: 'Ок'
+                    })
+                }
+            })
+        });
+    </script>
+}
