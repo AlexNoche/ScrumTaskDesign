@@ -30,15 +30,15 @@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li>
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="GetTasks">Задачи</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="GetTasks">Tasks</a>
                             </li>
                             <li>
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="Library">Архив</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="Library">Assets</a>
                             </li>
                             @if(User.IsInRole("Manager"))
                             {
                                 <li>
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="CreateTask">Создать задачу</a>
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="CreateTask">Create a task</a>
                                 </li>
                             }
                         }
@@ -56,7 +56,7 @@
 
     <footer class="border-top footer text-muted position-absolute bottom-0 col-sm-12">
         <div class="container">
-            &copy; 2023 - STD - Разработал: Ночевников Александр Андреевич
+            &copy; STD - Developed by: Aleksandr Nochevnikov
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

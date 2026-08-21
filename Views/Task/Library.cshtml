@@ -1,11 +1,11 @@
 ﻿@model List<STD.Domain.Entity.TaskEntity>
 
 @{
-    ViewData["Title"] = "Архив";
+    ViewData["Title"] = "Assets";
 }
 
 <div class="text-center">
-    <h3 class="mb-3">Архив</h3>
+    <h3 class="mb-3">Assets</h3>
 </div>
 @if (Model != null && Model.Count() > 0)
 {
@@ -23,7 +23,7 @@
                             </div>
 
                             <div class="card-body">
-                                <a asp-action="GetLibraryTask" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">Открыть</a>
+                                <a asp-action="GetLibraryTask" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">Open</a>
                             </div>
                         </div>
                     </div>

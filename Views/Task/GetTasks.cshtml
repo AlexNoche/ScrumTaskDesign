@@ -1,12 +1,12 @@
 ﻿@model List<STD.Domain.Entity.TaskEntity>
 
 @{
-    ViewData["Title"] = "Таблица задач";
+    ViewData["Title"] = "Tasks";
 }
 
-<div class="text-center">
-    <h3 class="mb-3">Таблица задач</h3>
-</div>
+<!--<div class="text-center">
+    <h3 class="mb-3">Tasks</h3>
+</div>-->
 
 @if (Model != null && Model.Count() > 0)
 {
@@ -37,7 +37,7 @@
                                     </div>
 
                                     <div class="card-body">
-                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Open</a>
                                     </div>
                                 </div>
                             </div>
@@ -59,7 +59,7 @@
                                     </div>
 
                                     <div class="card-body">
-                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Open</a>
                                     </div>
                                 </div>
                             </div>
@@ -81,7 +81,7 @@
                                     </div>
 
                                     <div class="card-body">
-                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Открыть</a>
+                                        <a class="btn btn-outline-dark" asp-action="GetTask" asp-route-id="@task.Id" class="card-link">Open</a>
                                     </div>
                                 </div>
                             </div>
